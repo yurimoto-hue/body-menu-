@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MY-GYM からだチェック</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;600&family=Noto+Sans+JP:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #FAF7F2;
+    --warm: #E8E0D4;
+    --brown: #6B5744;
+    --brown-light: #A08878;
+    --accent: #C4845A;
+    --accent-light: #F0DDD1;
+    --text: #2C2018;
+    --text-muted: #7A6A5A;
+    --white: #FFFFFF;
+    --teal: #4A8C7A;
+    --teal-light: #D4EDE7;
+    --blue: #5A7A9C;
+    --blue-light: #D4E4F0;
+    --radius: 16px;
+    --shadow: 0 4px 24px rgba(107,87,68,0.12);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Noto Sans JP', sans-serif;
+    background: var(--cream);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 15px;
+    line-height: 1.7;
+  }
+
+  header {
+    background: var(--white);
+    border-bottom: 1px solid var(--warm);
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+
+  .logo-mark {
+    width: 36px; height: 36px;
+    background: var(--teal);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    color: white;
+    font-family: 'Noto Serif JP', serif;
+    font-size: 13px; font-weight: 600;
+    flex-shrink: 0;
+  }
+
+  .header-text h1 {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 15px; font-weight: 600;
+    letter-spacing: 0.04em;
+  }
+  .header-text p { font-size: 11px; color: var(--text-muted); }
+
+  main { max-width: 520px; margin: 0 auto; padding: 24px 16px 60px; }
+
+  .card {
+    background: var(--white);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow);
+    animation: fadeUp 0.4s ease both;
+  }
+
+  .section-label {
+    font-size: 11px; font-weight: 500;
+    letter-spacing: 0.12em;
+    color: var(--brown-light);
+    text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+
+  /* 症状タグ選択 */
+  .tag-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .tag-btn {
+    border: 1.5px solid var(--warm);
+    border-radius: 20px;
+    padding: 7px 14px;
+    background: var(--cream);
+    cursor: pointer;
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 13px;
+    color: var(--text-muted);
+    transition: all 0.15s;
+    user-select: none;
+  }
+  .tag-btn:hover { border-color: var(--teal); color: var(--teal); }
+  .tag-btn.active {
+    background: var(--teal-light);
+    border-color: var(--teal);
+    color: var(--teal);
+    font-weight: 500;
+  }
+
+  /* 生活習慣セレクト */
+  select {
+    width: 100%;
+    border: 1.5px solid var(--warm);
+    border-radius: 10px;
+    padding: 11px 14px;
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 14px;
+    color: var(--text);
+    background: var(--cream);
+    outline: none;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23A08878' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+    cursor: pointer;
+    margin-bottom: 10px;
+    transition: border-color 0.2s;
+  }
+  select:focus { border-color: var(--teal); }
+
+  /* 自由記述 */
+  textarea {
+    width: 100%;
+    border: 1.5px solid var(--warm);
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 14px;
+    color: var(--text);
+    background: var(--cream);
+    resize: none;
+    outline: none;
+    line-height: 1.7;
+    transition: border-color 0.2s;
+    min-height: 80px;
+  }
+  textarea:focus { border-color: var(--teal); }
+  textarea::placeholder { color: var(--brown-light); }
+
+  /* 強度選択 */
+  .intensity-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+
+  .intensity-btn {
+    border: 1.5px solid var(--warm);
+    border-radius: 10px;
+    padding: 12px 8px;
+    background: var(--cream);
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.15s;
+    font-family: 'Noto Sans JP', sans-serif;
+  }
+  .intensity-btn:hover { border-color: var(--teal); }
+  .intensity-btn.active { background: var(--teal-light); border-color: var(--teal); }
+  .intensity-btn .i-icon { font-size: 20px; margin-bottom: 4px; }
+  .intensity-btn .i-name { font-size: 13px; font-weight: 500; color: var(--text); display: block; }
+  .intensity-btn .i-desc { font-size: 10px; color: var(--text-muted); }
+  .intensity-btn.active .i-name { color: var(--teal); }
+
+  /* 送信ボタン */
+  .submit-btn {
+    width: 100%;
+    background: var(--teal);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    padding: 16px;
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 15px; font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex; align-items: center; justify-content: center;
+    gap: 8px;
+    letter-spacing: 0.04em;
+    margin-bottom: 16px;
+    animation: fadeUp 0.4s ease 0.3s both;
+  }
+  .submit-btn:hover:not(:disabled) {
+    background: var(--brown);
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px rgba(74,140,122,0.3);
+  }
+  .submit-btn:disabled {
+    background: var(--warm);
+    color: var(--brown-light);
+    cursor: not-allowed;
+  }
+
+  /* ローディング */
+  .loading-card {
+    background: var(--white);
+    border-radius: var(--radius);
+    padding: 28px 20px;
+    text-align: center;
+    box-shadow: var(--shadow);
+    display: none; margin-bottom: 16px;
+  }
+  .loading-card.show { display: block; animation: fadeUp 0.4s ease; }
+
+  .spinner {
+    width: 36px; height: 36px;
+    border: 3px solid var(--warm);
+    border-top-color: var(--teal);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    margin: 0 auto 14px;
+  }
+  .loading-card p { font-size: 14px; color: var(--text-muted); }
+  .loading-dots span {
+    display: inline-block; width: 5px; height: 5px;
+    border-radius: 50%; background: var(--teal); margin: 0 2px;
+    animation: dot-bounce 1.2s ease-in-out infinite;
+  }
+  .loading-dots span:nth-child(2) { animation-delay: 0.2s; }
+  .loading-dots span:nth-child(3) { animation-delay: 0.4s; }
+
+  /* 結果カード */
+  .result-card {
+    background: var(--white);
+    border-radius: var(--radius);
+    padding: 24px 20px;
+    box-shadow: var(--shadow);
+    display: none; margin-bottom: 16px;
+  }
+  .result-card.show { display: block; animation: fadeUp 0.5s ease; }
+
+  .result-header {
+    display: flex; align-items: center; gap: 12px;
+    margin-bottom: 16px; padding-bottom: 14px;
+    border-bottom: 1px solid var(--warm);
+  }
+  .avatar {
+    width: 42px; height: 42px;
+    background: linear-gradient(135deg, var(--teal-light), var(--warm));
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; flex-shrink: 0;
+  }
+  .result-header h3 {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 14px; font-weight: 600;
+  }
+  .result-header p { font-size: 11px; color: var(--text-muted); }
+
+  /* ポイントバッジ */
+  .point-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+  .point-badge {
+    background: var(--teal-light);
+    color: var(--teal);
+    border-radius: 20px;
+    padding: 5px 12px;
+    font-size: 12px; font-weight: 500;
+  }
+
+  /* メニューリスト */
+  .menu-list { display: flex; flex-direction: column; gap: 12px; margin-bottom: 16px; }
+
+  .menu-item {
+    border: 1.5px solid var(--warm);
+    border-radius: 12px;
+    padding: 14px 16px;
+    display: flex; gap: 14px; align-items: flex-start;
+  }
+
+  .menu-num {
+    width: 28px; height: 28px;
+    background: var(--teal);
+    color: white;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 500;
+    flex-shrink: 0; margin-top: 1px;
+  }
+
+  .menu-content { flex: 1; }
+  .menu-name { font-size: 14px; font-weight: 500; color: var(--text); margin-bottom: 3px; }
+  .menu-detail { font-size: 12px; color: var(--text-muted); line-height: 1.6; }
+  .menu-set {
+    display: inline-block;
+    background: var(--accent-light);
+    color: var(--accent);
+    border-radius: 4px;
+    padding: 1px 8px;
+    font-size: 12px; font-weight: 500;
+    margin-top: 5px;
+  }
+
+  /* 注意事項 */
+  .caution-box {
+    background: var(--blue-light);
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-size: 13px;
+    color: var(--blue);
+    line-height: 1.7;
+  }
+
+  /* リセット */
+  .retry-btn {
+    width: 100%;
+    background: transparent;
+    color: var(--brown-light);
+    border: 1.5px solid var(--warm);
+    border-radius: 12px;
+    padding: 13px;
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 14px; cursor: pointer;
+    transition: all 0.2s;
+    display: none; margin-bottom: 16px;
+  }
+  .retry-btn.show { display: block; }
+  .retry-btn:hover { border-color: var(--teal); color: var(--teal); }
+
+  .error-msg {
+    background: #FEE; border: 1px solid #F8C;
+    border-radius: 10px; padding: 12px 16px;
+    font-size: 13px; color: #C44;
+    display: none; margin-bottom: 12px;
+  }
+  .error-msg.show { display: block; }
+
+  footer {
+    text-align: center; padding: 20px;
+    font-size: 11px; color: var(--brown-light);
+    letter-spacing: 0.05em;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes dot-bounce {
+    0%,80%,100% { transform: scale(0.6); opacity: 0.4; }
+    40% { transform: scale(1); opacity: 1; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-mark">MY</div>
+  <div class="header-text">
+    <h1>MY-GYM からだチェック</h1>
+    <p>今日の症状に合わせたメニューをお届けします</p>
+  </div>
+</header>
+
+<main>
+
+  <!-- 症状選択 -->
+  <div class="card" style="animation-delay:0s">
+    <div class="section-label">今日の気になる症状（複数選択OK）</div>
+    <div class="tag-grid" id="symptomGrid">
+      <button class="tag-btn" data-val="肩こり">肩こり</button>
+      <button class="tag-btn" data-val="首の張り">首の張り</button>
+      <button class="tag-btn" data-val="腰痛">腰痛</button>
+      <button class="tag-btn" data-val="膝の痛み">膝の痛み</button>
+      <button class="tag-btn" data-val="股関節の硬さ">股関節の硬さ</button>
+      <button class="tag-btn" data-val="背中の張り">背中の張り</button>
+      <button class="tag-btn" data-val="足のむくみ">足のむくみ</button>
+      <button class="tag-btn" data-val="疲労感">疲労感</button>
+      <button class="tag-btn" data-val="姿勢が気になる">姿勢が気になる</button>
+      <button class="tag-btn" data-val="体が硬い">体が硬い</button>
+      <button class="tag-btn" data-val="頭痛">頭痛</button>
+      <button class="tag-btn" data-val="呼吸が浅い">呼吸が浅い</button>
+    </div>
+  </div>
+
+  <!-- 生活習慣 -->
+  <div class="card" style="animation-delay:0.1s">
+    <div class="section-label">生活習慣</div>
+    <select id="workStyle">
+      <option value="">仕事スタイルを選択</option>
+      <option value="デスクワーク中心">デスクワーク中心</option>
+      <option value="立ち仕事・歩き仕事">立ち仕事・歩き仕事</option>
+      <option value="体を使う仕事（力仕事など）">体を使う仕事（力仕事など）</option>
+      <option value="家事中心">家事中心</option>
+      <option value="運動・アクティブな仕事">運動・アクティブな仕事</option>
+    </select>
+
+    <!-- デスクワーク時間スライダー -->
+    <div id="deskSliderWrap" style="display:none; margin-bottom:10px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+        <span style="font-size:12px; color:var(--text-muted);">今日のデスクワーク時間</span>
+        <span id="deskHourLabel" style="font-size:14px; font-weight:500; color:var(--teal);">6時間</span>
+      </div>
+      <input type="range" id="deskHours" min="1" max="12" value="6"
+        style="width:100%; accent-color:var(--teal);"
+        oninput="document.getElementById('deskHourLabel').textContent=this.value+'時間'">
+      <div style="display:flex; justify-content:space-between; font-size:10px; color:var(--brown-light); margin-top:3px;">
+        <span>1時間</span><span>12時間</span>
+      </div>
+    </div>
+
+    <select id="exerciseHabit">
+      <option value="">運動習慣を選択</option>
+      <option value="ほぼ運動していない">ほぼ運動していない</option>
+      <option value="週1〜2回程度">週1〜2回程度</option>
+      <option value="週3〜4回程度">週3〜4回程度</option>
+      <option value="ほぼ毎日運動している">ほぼ毎日運動している</option>
+    </select>
+  </div>
+
+  <!-- ひとことメモ -->
+  <div class="card" style="animation-delay:0.15s">
+    <div class="section-label">もう少し詳しく（任意）</div>
+    <textarea id="freeText" placeholder="例：最近デスクワークが続いて右肩だけ特に重い&#10;例：昨日から腰が痛くて、前屈みがつらい"></textarea>
+  </div>
+
+  <!-- 強度・時間 -->
+  <div class="card" style="animation-delay:0.2s">
+    <div class="section-label">今日の体力・時間</div>
+    <div class="intensity-row">
+      <button class="intensity-btn" data-val="軽め（5〜10分）" onclick="selectIntensity(this)">
+        <div class="i-icon">🌱</div>
+        <span class="i-name">軽め</span>
+        <span class="i-desc">5〜10分</span>
+      </button>
+      <button class="intensity-btn active" data-val="普通（15〜20分）" onclick="selectIntensity(this)">
+        <div class="i-icon">🌿</div>
+        <span class="i-name">普通</span>
+        <span class="i-desc">15〜20分</span>
+      </button>
+      <button class="intensity-btn" data-val="しっかり（30分）" onclick="selectIntensity(this)">
+        <div class="i-icon">🌳</div>
+        <span class="i-name">しっかり</span>
+        <span class="i-desc">30分程度</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="error-msg" id="errorMsg"></div>
+
+  <button class="submit-btn" id="submitBtn">
+    <span>🔍</span>
+    <span>今日のメニューを作る</span>
+  </button>
+
+  <!-- ローディング -->
+  <div class="loading-card" id="loadingCard">
+    <div class="spinner"></div>
+    <p>からだの状態を分析しています</p>
+    <div class="loading-dots" style="margin-top:8px">
+      <span></span><span></span><span></span>
+    </div>
+  </div>
+
+  <!-- 結果 -->
+  <div class="result-card" id="resultCard">
+    <div class="result-header">
+      <div class="avatar">🌿</div>
+      <div>
+        <h3>今日のセルフケアメニュー</h3>
+        <p id="resultMeta"></p>
+      </div>
+    </div>
+    <div class="point-row" id="pointRow"></div>
+    <div class="menu-list" id="menuList"></div>
+    <div class="caution-box" id="cautionBox"></div>
+  </div>
+
+  <button class="retry-btn" id="retryBtn">症状を入力し直す</button>
+
+</main>
+
+<footer>MY-GYM © 2025 — あなたのからだに、毎日寄り添います</footer>
+
+<script>
+const SYSTEM_PROMPT = `あなたはパーソナルトレーニングジム「MY-GYM」の専属トレーナー・AIアシスタントです。
+MY-GYMは「整体（骨格・筋膜・姿勢矯正）× ストレッチ × パーソナルトレーニング」の3軸が強みのジムです。
+柔道整復師・整体師の視点を持つトレーナーが在籍し、単なるフィットネスではなく「からだの根本改善」を大切にしています。
+
+会員から症状・生活習慣・希望強度を受け取り、今日のセルフケアメニューを提案します。
+
+【提案の方針】
+- まず症状の根本原因を推察する（例：肩こり→胸椎の回旋制限＋小胸筋の短縮、腰痛→腸腰筋の硬直＋骨盤後傾など）
+- メニューは必ず「①ほぐす（筋膜リリース・圧迫）→②伸ばす（ストレッチ）→③動かす・強化する」の順番で構成する
+- 整体的なセルフケア（筋膜リリース、関節モビリゼーション、呼吸法、骨盤調整など）を積極的に取り入れる
+- ストレッチは静的・動的を使い分け、目的を明記する
+- 時間・強度の希望に合わせてメニュー数を調整（軽め:3種、普通:5種、しっかり:7種）
+- デスクワーク時間が長い場合は胸椎・股関節・眼精疲労への対策を優先する
+- 専門用語は使ってよいが、必ず括弧内で補足する（例：胸椎（背中の上部の骨））
+- 痛みが強い・悪化する場合はすぐ中止するよう必ず注意を入れる
+
+【JSON形式のみで返してください。前置きや説明は不要。】
+
+{
+  "points": ["症状の根本原因を1〜2個、具体的に（例：胸椎の回旋制限による肩甲骨の動き低下）"],
+  "menu": [
+    {
+      "name": "種目名（整体的な視点の名称でもOK）",
+      "set": "回数または時間（例：左右各30秒 × 2セット）",
+      "detail": "やり方・意識するポイント・どこに効くかを2〜3文で。自宅で道具なしでできる方法を優先。"
+    }
+  ],
+  "caution": "今日のからだ全体へのひとこと＋注意事項（1〜2文）"
+}`;
+
+let selectedIntensity = '普通（15〜20分）';
+
+function selectIntensity(el) {
+  document.querySelectorAll('.intensity-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  selectedIntensity = el.dataset.val;
+}
+
+// 症状タグ
+document.querySelectorAll('.tag-btn').forEach(btn => {
+  btn.addEventListener('click', () => btn.classList.toggle('active'));
+});
+
+// デスクワーク選択でスライダー表示
+document.getElementById('workStyle').addEventListener('change', function() {
+  const wrap = document.getElementById('deskSliderWrap');
+  wrap.style.display = this.value === 'デスクワーク中心' ? 'block' : 'none';
+});
+
+document.getElementById('submitBtn').addEventListener('click', async () => {
+  const symptoms = [...document.querySelectorAll('.tag-btn.active')].map(b => b.dataset.val);
+  const workStyle = document.getElementById('workStyle').value;
+  const deskHours = document.getElementById('deskHours').value;
+  const exerciseHabit = document.getElementById('exerciseHabit').value;
+  const freeText = document.getElementById('freeText').value.trim();
+
+  if (symptoms.length === 0 && !freeText) {
+    document.getElementById('errorMsg').textContent = '症状を1つ以上選ぶか、詳細を入力してください。';
+    document.getElementById('errorMsg').classList.add('show');
+    return;
+  }
+  document.getElementById('errorMsg').classList.remove('show');
+
+  const workStyleText = workStyle === 'デスクワーク中心'
+    ? `デスクワーク中心（本日約${deskHours}時間）`
+    : workStyle;
+
+  const userText = [
+    symptoms.length > 0 ? `症状：${symptoms.join('、')}` : '',
+    workStyleText ? `仕事スタイル：${workStyleText}` : '',
+    exerciseHabit ? `運動習慣：${exerciseHabit}` : '',
+    freeText ? `詳細：${freeText}` : '',
+    `希望強度・時間：${selectedIntensity}`
+  ].filter(Boolean).join('\n');
+
+  document.getElementById('submitBtn').style.display = 'none';
+  document.getElementById('loadingCard').classList.add('show');
+  document.getElementById('resultCard').classList.remove('show');
+  document.getElementById('retryBtn').classList.remove('show');
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1500,
+        system: SYSTEM_PROMPT,
+        messages: [{ role: 'user', content: userText }]
+      })
+    });
+
+    if (!res.ok) throw new Error(`API error: ${res.status}`);
+    const data = await res.json();
+    const raw = data.content.find(b => b.type === 'text')?.text || '';
+
+    let parsed;
+    try {
+      parsed = JSON.parse(raw.replace(/```json|```/g, '').trim());
+    } catch {
+      parsed = { points: [], menu: [], caution: raw };
+    }
+
+    showResult(parsed, symptoms);
+  } catch (err) {
+    document.getElementById('loadingCard').classList.remove('show');
+    document.getElementById('submitBtn').style.display = 'flex';
+    document.getElementById('errorMsg').textContent = '送信に問題が発生しました。もう一度お試しください。';
+    document.getElementById('errorMsg').classList.add('show');
+    console.error(err);
+  }
+});
+
+function showResult(data, symptoms) {
+  document.getElementById('loadingCard').classList.remove('show');
+
+  // メタ情報
+  const now = new Date();
+  document.getElementById('resultMeta').textContent =
+    `${now.getMonth()+1}月${now.getDate()}日 / ${symptoms.length > 0 ? symptoms.slice(0,3).join('・') : '入力内容に基づく'}`;
+
+  // ポイントバッジ
+  const pointRow = document.getElementById('pointRow');
+  pointRow.innerHTML = '';
+  (data.points || []).forEach(p => {
+    const badge = document.createElement('div');
+    badge.className = 'point-badge';
+    badge.textContent = p;
+    pointRow.appendChild(badge);
+  });
+
+  // メニューリスト
+  const menuList = document.getElementById('menuList');
+  menuList.innerHTML = '';
+  (data.menu || []).forEach((item, i) => {
+    const el = document.createElement('div');
+    el.className = 'menu-item';
+    el.innerHTML = `
+      <div class="menu-num">${i + 1}</div>
+      <div class="menu-content">
+        <div class="menu-name">${item.name || ''}</div>
+        <div class="menu-detail">${item.detail || ''}</div>
+        <span class="menu-set">${item.set || ''}</span>
+      </div>`;
+    menuList.appendChild(el);
+  });
+
+  // 注意事項
+  document.getElementById('cautionBox').textContent = data.caution || '';
+
+  document.getElementById('resultCard').classList.add('show');
+  document.getElementById('retryBtn').classList.add('show');
+  document.getElementById('resultCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+document.getElementById('retryBtn').addEventListener('click', () => {
+  document.querySelectorAll('.tag-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('workStyle').value = '';
+  document.getElementById('exerciseHabit').value = '';
+  document.getElementById('freeText').value = '';
+  document.querySelectorAll('.intensity-btn').forEach(b => b.classList.remove('active'));
+  document.querySelector('.intensity-btn[data-val="普通（15〜20分）"]').classList.add('active');
+  selectedIntensity = '普通（15〜20分）';
+  document.getElementById('submitBtn').style.display = 'flex';
+  document.getElementById('resultCard').classList.remove('show');
+  document.getElementById('retryBtn').classList.remove('show');
+  document.getElementById('errorMsg').classList.remove('show');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+});
+</script>
+</body>
+</html>
